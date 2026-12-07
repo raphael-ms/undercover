@@ -33,4 +33,4 @@ The claims manual, sign-in, real payments, messages to customers and scoring the
 
 ## The harness, in progress
 
-`docs/PLAN_HARNESS.md` builds `docs/HARNESS.md`. Done so far: the backend's runs (`POST /api/runs` with a cap, the to-do list, `still_to_work` and `finish_run`), `start_claim` taking a `run_id` within the run's cap, and `fail_claim`, which sends a failed claim back to the queue once and to a handler the second time.
+`docs/PLAN_HARNESS.md` builds `docs/HARNESS.md`. Done so far: the backend's runs (`POST /api/runs` with a cap, the to-do list, `still_to_work` and `finish_run`), `start_claim` taking a `run_id` within the run's cap, and `fail_claim`, which sends a failed claim back to the queue once and to a handler the second time. The seed loads the claims manual, `list_sections` and `read_section` look up the numbered sections of the wording and the manual (`get_policy_wording` is gone), and the instructions are in two files, `backend/instructions/queue.md` and `backend/instructions/claim.md`, both shown on the instructions page.

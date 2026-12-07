@@ -140,10 +140,6 @@ class Handler(BaseModel):
     role: str
 
 
-class Text(BaseModel):
-    text: str
-
-
 class Step(BaseModel):
     step_id: int
     claim_id: str
@@ -211,6 +207,11 @@ class Run(BaseModel):
 class Instructions(BaseModel):
     queue: str
     claim: str
+
+
+class Document(BaseModel):
+    document: str
+    title: str
 
 
 class Section(BaseModel):

@@ -112,9 +112,7 @@ def test_run_refers_a_claim_when_the_model_fails():
 
 
 def test_system_prompt():
-    prompt = main.system_prompt()
-    assert client.get("/api/instructions").json()["text"] in prompt
-    assert client.get("/api/policy-wording").json()["text"] in prompt
+    assert main.system_prompt() == client.get("/api/instructions").json()["claim"]
 
 
 def test_cli_runs_waiting_claims_in_order(monkeypatch, capsys):

@@ -60,8 +60,7 @@ test("the instructions page shows the agent's instructions", async ({
 }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Instructions" }).click();
-  await expect(
-    page.getByText(/^# UnderCover Agent instructions/),
-  ).toBeVisible();
+  await expect(page.getByText(/^# Running the queue/)).toBeVisible();
+  await expect(page.getByText(/^# Working a claim/)).toBeVisible();
   await expect(page.getByRole("button")).toHaveCount(0);
 });

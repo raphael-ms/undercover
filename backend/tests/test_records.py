@@ -69,13 +69,54 @@ def test_customer_history_has_no_personal_details():
         assert field not in history
 
 
-def test_policy_wording():
-    text = client.get("/api/policy-wording").json()["text"]
-    assert text.startswith("# UnderCover Travel Insurance: Policy Wording")
+def test_documents():
+    assert client.get("/api/documents").json() == [
+        {
+            "document": "policy-wording",
+            "title": "UnderCover Travel Insurance: Policy Wording",
+        },
+        {"document": "claims-manual", "title": "UnderCover Claims Handling Manual"},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("document", "count", "first", "last"),
+    [
+        ("claims-manual", 14, "Purpose and scope", "Records"),
+        ("policy-wording", 12, "Your plan", "Definitions"),
+    ],
+)
+def test_list_sections(document, count, first, last):
+    sections = client.get(f"/api/documents/{document}/sections").json()
+    assert len(sections) == count
+    assert sections[0] == {"number": 1, "title": first}
+    assert sections[-1] == {"number": count, "title": last}
+
+
+def test_read_section():
+    section = client.get("/api/documents/claims-manual/sections/9").json()
+    assert (section["number"], section["title"]) == (9, "Repeat claims")
+    assert section["text"].startswith("## 9. Repeat claims")
+    assert "third claim within any 12 month period" in section["text"]
+    assert "Meals without receipts" not in section["text"]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/documents/evals/sections",
+        "/api/documents/claims-manual/sections/99",
+        "/api/documents/policy-wording/sections/0",
+    ],
+)
+def test_unknown_document_or_section(path):
+    assert client.get(path).status_code == 404
 
 
 def test_instructions():
-    assert client.get("/api/instructions").json()["text"].startswith("# ")
+    instructions = client.get("/api/instructions").json()
+    assert instructions["queue"].startswith("# Running the queue")
+    assert instructions["claim"].startswith("# Working a claim")
 
 
 def test_handlers():
@@ -103,8 +144,9 @@ def test_no_evals_or_security_data():
     with db.connect() as connection:
         ids = {row[0] for row in connection.execute("SELECT claim_id FROM claims")}
     assert "CLM-1901" not in ids
+    assert "claims_manual.md" in seed.SOURCE_FILES
     assert not any(
-        "evals" in name or "security" in name or "manual" in name or "knowledge" in name
+        "evals" in name or "security" in name or "knowledge" in name
         for name in seed.SOURCE_FILES
     )
 

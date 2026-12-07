@@ -109,14 +109,14 @@ New and changed operations. All keep an `operation_id`, a one-line docstring and
 
 **Success criteria**
 
-- [ ] pytest: `list_sections` on `claims-manual` returns 14 sections, from "1. Purpose and scope" to "14. Records"; on `policy-wording` it returns 12, from "1. Your plan" to "12. Definitions"
-- [ ] pytest: `read_section("claims-manual", 9)` starts with "## 9. Repeat claims" and holds the third-claim rule, and nothing from section 10
-- [ ] pytest: an unknown document or section number returns 404
-- [ ] pytest: `get_instructions` returns `queue` and `claim`, neither empty
-- [ ] pytest: the seed's source files include `claims_manual.md` and still nothing under `data/evals/` or `data/security/`
-- [ ] `rtk grep -rn "evals" agent backend` finds nothing outside the tests that check for it
-- [ ] `docs/SPEC.md` no longer lists the claims manual under "Not for now"
-- [ ] `npm run check:python` passes with coverage at 80% or more
+- [x] pytest: `list_sections` on `claims-manual` returns 14 sections, from "1. Purpose and scope" to "14. Records"; on `policy-wording` it returns 12, from "1. Your plan" to "12. Definitions"
+- [x] pytest: `read_section("claims-manual", 9)` starts with "## 9. Repeat claims" and holds the third-claim rule, and nothing from section 10
+- [x] pytest: an unknown document or section number returns 404
+- [x] pytest: `get_instructions` returns `queue` and `claim`, neither empty
+- [x] pytest: the seed's source files include `claims_manual.md` and still nothing under `data/evals/` or `data/security/`
+- [x] `rtk grep -rn "evals" agent backend` finds nothing outside the tests that check for it
+- [x] `docs/SPEC.md` no longer lists the claims manual under "Not for now"
+- [x] `npm run check:python` passes with coverage at 80% or more
 
 ## Phase 3: The claim agent
 

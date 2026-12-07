@@ -107,11 +107,9 @@ def model() -> ChatOpenAI:
 
 
 def system_prompt() -> str:
-    """Build the system prompt from the instructions and the policy wording."""
+    """Return the instructions for working a claim."""
     with backend() as client:
-        instructions = client.get("/api/instructions").raise_for_status().json()
-        wording = client.get("/api/policy-wording").raise_for_status().json()
-    return f"{instructions['text']}\n\n---\n\n{wording['text']}"
+        return client.get("/api/instructions").raise_for_status().json()["claim"]
 
 
 def steps(message: BaseMessage) -> list[tuple[str, str]]:

@@ -157,8 +157,12 @@ export const getPolicy = (policyId: string) =>
 export const getCustomerHistory = (customerId: string) =>
   request<CustomerHistory>(`/api/customers/${customerId}/history`);
 
-export const getInstructions = () =>
-  request<{ text: string }>("/api/instructions");
+export interface Instructions {
+  queue: string;
+  claim: string;
+}
+
+export const getInstructions = () => request<Instructions>("/api/instructions");
 
 export const listHandlers = () => request<Handler[]>("/api/handlers");
 

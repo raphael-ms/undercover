@@ -14,6 +14,7 @@ SOURCE_FILES = [
     "handlers.json",
     "claims.json",
     "policy_wording.md",
+    "claims_manual.md",
 ]
 
 

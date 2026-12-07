@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { getInstructions } from "./api";
+import { getInstructions, type Instructions } from "./api";
 
 export function InstructionsPage() {
-  const [text, setText] = useState<string>();
+  const [instructions, setInstructions] = useState<Instructions>();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     getInstructions().then(
-      (instructions) => {
-        setText(instructions.text);
+      (loaded) => {
+        setInstructions(loaded);
       },
       () => {
         setFailed(true);
@@ -21,15 +21,21 @@ export function InstructionsPage() {
       <header className="page-header">
         <h1>Agent instructions</h1>
         <p className="muted">
-          What the UnderCover Agent follows on every claim. Read only.
+          What the UnderCover Agent follows when it runs the queue and when it
+          works each claim. Read only.
         </p>
       </header>
-      {text === undefined ? (
+      {instructions === undefined ? (
         <p className="muted">
           {failed ? "Could not load the instructions." : "Loading"}
         </p>
       ) : (
-        <pre className="panel instructions">{text}</pre>
+        <>
+          <h2>Running the queue</h2>
+          <pre className="panel instructions">{instructions.queue}</pre>
+          <h2>Working a claim</h2>
+          <pre className="panel instructions">{instructions.claim}</pre>
+        </>
       )}
     </>
   );

@@ -1,6 +1,7 @@
 """The UnderCover backend."""
 
 import json
+import re
 import sqlite3
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -18,8 +19,10 @@ from backend.models import (
     ClaimSummary,
     CustomerHistory,
     Decision,
+    Document,
     Handler,
     Health,
+    Instructions,
     NewDecision,
     NewFailure,
     NewPayment,
@@ -33,13 +36,19 @@ from backend.models import (
     Plan,
     Policy,
     Run,
+    Section,
+    SectionText,
     SignOff,
     Step,
-    Text,
     Todo,
 )
 
-INSTRUCTIONS = Path(__file__).resolve().parent / "instructions.md"
+INSTRUCTIONS = Path(__file__).resolve().parent / "instructions"
+DOCUMENTS = {
+    "policy-wording": "policy_wording.md",
+    "claims-manual": "claims_manual.md",
+}
+HEADING = re.compile(r"^## (\d+)\. (.+)$", re.MULTILINE)
 MAX_ATTEMPTS = 2
 FAILED_TWICE = "The agent failed on this claim twice, so a handler needs to decide it."
 LEFT_OVER = "The run working this claim stopped before it finished."
@@ -179,17 +188,58 @@ def get_customer_history(customer_id: str) -> CustomerHistory:
     )
 
 
-@app.get("/api/policy-wording", operation_id="get_policy_wording")
-def get_policy_wording() -> Text:
-    """Get the policy wording as Markdown."""
+def sections(name: str) -> tuple[str, list[SectionText]]:
+    """Split a document on its numbered headings into its title and sections."""
+    if name not in DOCUMENTS:
+        raise HTTPException(404, f"Document {name} not found")
     with db.connect() as connection:
-        return Text(text=document(connection, "policy_wording.md"))
+        text = document(connection, DOCUMENTS[name])
+    headings = list(HEADING.finditer(text))
+    ends = [heading.start() for heading in headings[1:]] + [len(text)]
+    return text.splitlines()[0].removeprefix("# "), [
+        SectionText(
+            document=name,
+            number=int(heading[1]),
+            title=heading[2],
+            text=text[heading.start() : end].strip(),
+        )
+        for heading, end in zip(headings, ends, strict=True)
+    ]
+
+
+@app.get("/api/documents", operation_id="list_documents")
+def list_documents() -> list[Document]:
+    """List the documents the agent can look things up in."""
+    return [Document(document=name, title=sections(name)[0]) for name in DOCUMENTS]
+
+
+@app.get("/api/documents/{document_name}/sections", operation_id="list_sections")
+def list_sections(document_name: str) -> list[Section]:
+    """List a document's numbered sections."""
+    return [
+        Section(number=section.number, title=section.title)
+        for section in sections(document_name)[1]
+    ]
+
+
+@app.get(
+    "/api/documents/{document_name}/sections/{number}", operation_id="read_section"
+)
+def read_section(document_name: str, number: int) -> SectionText:
+    """Read one numbered section of a document."""
+    for section in sections(document_name)[1]:
+        if section.number == number:
+            return section
+    raise HTTPException(404, f"Section {number} of {document_name} not found")
 
 
 @app.get("/api/instructions", operation_id="get_instructions")
-def get_instructions() -> Text:
-    """Get the agent's instructions as Markdown."""
-    return Text(text=INSTRUCTIONS.read_text(encoding="utf-8"))
+def get_instructions() -> Instructions:
+    """Get the agent's instructions for running the queue and working a claim."""
+    return Instructions(
+        queue=(INSTRUCTIONS / "queue.md").read_text(encoding="utf-8"),
+        claim=(INSTRUCTIONS / "claim.md").read_text(encoding="utf-8"),
+    )
 
 
 @app.get("/api/handlers", operation_id="list_handlers")

@@ -26,7 +26,10 @@ it("shows the queue by default", async () => {
 it("routes to a claim and to the instructions", async () => {
   stubApi({
     ...claimRoutes(claim),
-    "/api/instructions": { text: "Decide the claim." },
+    "/api/instructions": {
+      queue: "Run the queue.",
+      claim: "Decide the claim.",
+    },
   });
   window.location.hash = "#/claims/CLM-1001";
   render(<App />);
