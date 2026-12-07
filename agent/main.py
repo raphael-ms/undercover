@@ -46,12 +46,6 @@ def post(path: str, body: dict[str, Any]) -> str:
         return reply(client.post(path, json=body))
 
 
-def put(path: str, body: dict[str, Any]) -> str:
-    """Replace something in the backend."""
-    with backend() as client:
-        return reply(client.put(path, json=body))
-
-
 def model() -> ChatOpenAI:
     """Return the model named in MODEL_NAME, or DeepSeek V4.1 Flash by default."""
     name = os.getenv("MODEL_NAME")

@@ -148,14 +148,14 @@ New and changed operations. All keep an `operation_id`, a one-line docstring and
 
 **Success criteria**
 
-- [ ] pytest, with stub models for both agents and a cap of 3: the run writes a to-do list of three claims, works them, updates the list to done and finishes with the summary; three claims are decided and 22 stay waiting
-- [ ] pytest: when the queue agent tries a fourth claim past the cap, `work_claim` returns the backend's refusal and nothing changes
-- [ ] pytest: a claim agent that fails on one claim doesn't stop the run: the next claim is worked, the failed claim is tried again and decided on its second attempt
-- [ ] pytest: a claim that fails twice is left for a handler, and its to-do item can be marked `left_for_handler`
-- [ ] pytest: a queue agent that calls `finish_run` with a claim still owed gets the refusal naming it, works it and then finishes
-- [ ] pytest: a queue agent that stops without finishing is resumed with what's left, and after three tries the harness finishes the run with a summary that names the claims left
-- [ ] pytest: the CLI with `--cap 5` starts a run capped at 5, with no arguments one capped at the number of waiting claims, and with `CLM-1001` works only that claim (with the agents stubbed)
-- [ ] `npm run check:python` passes with coverage at 80% or more
+- [x] pytest, with stub models for both agents and a cap of 3: the run writes a to-do list of three claims, works them, updates the list to done and finishes with the summary; three claims are decided and 22 stay waiting
+- [x] pytest: when the queue agent tries a fourth claim past the cap, `work_claim` returns the backend's refusal and nothing changes
+- [x] pytest: a claim agent that fails on one claim doesn't stop the run: the next claim is worked, the failed claim is tried again and decided on its second attempt
+- [x] pytest: a claim that fails twice is left for a handler, and its to-do item can be marked `left_for_handler`
+- [x] pytest: a queue agent that calls `finish_run` with a claim still owed gets the refusal naming it, works it and then finishes
+- [x] pytest: a queue agent that stops without finishing is resumed with what's left, and after three tries the harness finishes the run with a summary that names the claims left
+- [x] pytest: the CLI with `--cap 5` starts a run capped at 5, with no arguments one capped at the number of waiting claims, and with `CLM-1001` works only that claim (with the agents stubbed)
+- [x] `npm run check:python` passes with coverage at 80% or more
 
 ## Phase 5: The dashboard
 
