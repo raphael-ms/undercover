@@ -165,14 +165,14 @@ New and changed operations. All keep an `operation_id`, a one-line docstring and
 
 **Success criteria**
 
-- [ ] vitest: the run panel shows the to-do items in order with the right labels, the count of claims started against the cap, and the summary when there is one
-- [ ] vitest: the queue page shows "No runs yet" when `get_latest_run` returns 404
-- [ ] vitest: the claim page lists the sections read, and shows a failed attempt with its error
-- [ ] vitest: the instructions page shows both sets of instructions with no edit controls
-- [ ] e2e: after the test drives a run through the API (start a run capped at 2, write a to-do list, start CLM-1001, read a section, record a decision, fail CLM-1002 once), the queue page shows the to-do list and its states, and CLM-1001's page lists the section it read
-- [ ] e2e: the sign-off test and the instructions test pass with their new setup
-- [ ] Playwright MCP: the run panel and the claim page's new panels follow the brand in light and dark mode, with no panel borders
-- [ ] `npm run check` passes in full
+- [x] vitest: the run panel shows the to-do items in order with the right labels, the count of claims started against the cap, and the summary when there is one
+- [x] vitest: the queue page shows "No runs yet" when `get_latest_run` returns 404
+- [x] vitest: the claim page lists the sections read, and shows a failed attempt with its error
+- [x] vitest: the instructions page shows both sets of instructions with no edit controls
+- [x] e2e: after the test drives a run through the API (start a run capped at 2, write a to-do list, start CLM-1001, read a section, record a decision, fail CLM-1002 once), the queue page shows the to-do list and its states, and CLM-1001's page lists the section it read
+- [x] e2e: the sign-off test and the instructions test pass with their new setup
+- [x] Playwright MCP: the run panel and the claim page's new panels follow the brand in light and dark mode, with no panel borders
+- [x] `npm run check` passes in full
 
 ## Phase 6: A real run and the hand-over
 

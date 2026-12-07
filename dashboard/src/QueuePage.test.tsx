@@ -43,6 +43,7 @@ it("lists every claim with its status", async () => {
   expect(
     within(screen.getByRole("table")).getAllByText("Waiting"),
   ).toHaveLength(25);
+  expect(await screen.findByText("No runs yet.")).toBeDefined();
 });
 
 it("counts the claims by status", async () => {

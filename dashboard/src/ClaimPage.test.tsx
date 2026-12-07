@@ -167,3 +167,41 @@ it("says when a claim cannot load", async () => {
   render(<ClaimPage claimId="CLM-9999" />);
   expect(await screen.findByText("Could not load this claim.")).toBeDefined();
 });
+
+it("lists the sections the agent read and its failed attempts", async () => {
+  const worked: Step[] = [
+    { kind: "reading", text: "Claims manual, 9. Repeat claims" },
+    { kind: "reading", text: "Policy wording, 3. Trip Delay" },
+    { kind: "error", text: "RuntimeError: Provider returned error 502" },
+  ].map((step, index) => ({
+    ...(step as Pick<Step, "kind" | "text">),
+    step_id: index + 1,
+    claim_id: "CLM-1001",
+    created_at: "2026-12-07T10:00:00+00:00",
+  }));
+  stubApi(claimRoutes({ ...claim, attempts: 1 }, worked));
+  render(<ClaimPage claimId="CLM-1001" />);
+  const read = within(
+    await screen.findByRole("region", { name: "Sections read" }),
+  ).getAllByRole("listitem");
+  expect(read.map((item) => item.textContent)).toEqual([
+    "Claims manual, 9. Repeat claims",
+    "Policy wording, 3. Trip Delay",
+  ]);
+  expect(
+    screen.getByText("RuntimeError: Provider returned error 502"),
+  ).toBeDefined();
+  expect(screen.getByText("Failed attempt")).toBeDefined();
+  expect(screen.getByText("Failed attempts")).toBeDefined();
+});
+
+it("says when the agent has read no sections", async () => {
+  stubApi(claimRoutes(claim));
+  render(<ClaimPage claimId="CLM-1001" />);
+  expect(
+    await screen.findByText(
+      "The agent has not read the wording or the manual for this claim.",
+    ),
+  ).toBeDefined();
+  expect(screen.queryByText("Failed attempts")).toBeNull();
+});

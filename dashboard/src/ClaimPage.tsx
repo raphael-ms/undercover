@@ -16,6 +16,7 @@ import {
   HistoryPanel,
   ItemsPanel,
   PolicyPanel,
+  SectionsPanel,
   StepsPanel,
 } from "./ClaimPanels";
 import { humanize, money } from "./format";
@@ -84,6 +85,12 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
             <dt>Claimed</dt>
             <dd className="mono">{money(claim.amount_claimed)}</dd>
           </div>
+          {claim.attempts > 0 && (
+            <div>
+              <dt>Failed attempts</dt>
+              <dd className="mono">{claim.attempts}</dd>
+            </div>
+          )}
         </dl>
       </header>
 
@@ -95,6 +102,7 @@ export function ClaimPage({ claimId }: Readonly<{ claimId: string }>) {
           </section>
           <ItemsPanel claim={claim} />
           <DocumentsPanel claim={claim} />
+          <SectionsPanel steps={steps} />
           <StepsPanel steps={steps} />
         </div>
         <div className="column">

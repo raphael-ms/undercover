@@ -1,4 +1,4 @@
-import type { DecisionKind, Status } from "./api";
+import type { DecisionKind, Status, TodoStatus } from "./api";
 
 const dollars = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -25,6 +25,13 @@ export const decisionLabels: Record<DecisionKind, string> = {
   approve: "Approve",
   decline: "Decline",
   refer: "Refer",
+};
+
+export const todoLabels: Record<TodoStatus, string> = {
+  todo: "To do",
+  in_progress: "In progress",
+  done: "Done",
+  left_for_handler: "Left for a handler",
 };
 
 export function humanize(value: string) {

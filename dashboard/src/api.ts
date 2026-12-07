@@ -1,7 +1,9 @@
 export type Status =
   "waiting" | "in_progress" | "waiting_for_signoff" | "decided";
 export type DecisionKind = "approve" | "decline" | "refer";
-export type StepKind = "message" | "tool_call" | "tool_result";
+export type StepKind =
+  "message" | "tool_call" | "tool_result" | "reading" | "error";
+export type TodoStatus = "todo" | "in_progress" | "done" | "left_for_handler";
 
 export interface ClaimSummary {
   claim_id: string;
@@ -11,6 +13,7 @@ export interface ClaimSummary {
   status: Status;
   decision: DecisionKind | null;
   payout: number | null;
+  attempts: number;
 }
 
 export interface ClaimItem {
@@ -58,6 +61,7 @@ export interface Claim {
   amount_claimed: number;
   documents: ClaimDocument[];
   status: Status;
+  attempts: number;
   decision: Decision | null;
   sign_off: SignOff | null;
   payment: Payment | null;
@@ -135,6 +139,22 @@ export interface Step {
   created_at: string;
 }
 
+export interface Todo {
+  content: string;
+  status: TodoStatus;
+}
+
+export interface Run {
+  run_id: string;
+  cap: number;
+  started_at: string;
+  finished_at: string | null;
+  claims_started: number;
+  todos: Todo[];
+  still_to_work: string[];
+  summary: string | null;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
   if (!response.ok) {
@@ -163,6 +183,8 @@ export interface Instructions {
 }
 
 export const getInstructions = () => request<Instructions>("/api/instructions");
+
+export const getLatestRun = () => request<Run>("/api/runs/latest");
 
 export const listHandlers = () => request<Handler[]>("/api/handlers");
 

@@ -16,6 +16,7 @@ export const queue: ClaimSummary[] = Array.from({ length: 25 }, (_, index) => ({
   status: "waiting",
   decision: null,
   payout: null,
+  attempts: 0,
 }));
 
 export function stubApi(routes: Record<string, unknown>) {
@@ -57,6 +58,7 @@ export const claim: Claim = {
     },
   ],
   status: "waiting",
+  attempts: 0,
   decision: null,
   sign_off: null,
   payment: null,

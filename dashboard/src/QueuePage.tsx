@@ -1,6 +1,7 @@
 import { listClaims } from "./api";
 import { DecisionBadge, StatusBadge } from "./Badges";
 import { humanize, money, statuses, statusLabels } from "./format";
+import { RunPanel } from "./RunPanel";
 import { usePolling } from "./usePolling";
 
 export function QueuePage() {
@@ -19,7 +20,8 @@ export function QueuePage() {
       <header className="page-header">
         <h1>Claims queue</h1>
         <p className="muted">
-          The UnderCover Agent works these claims in order.
+          The UnderCover Agent plans each run and works these claims in the
+          order it chooses.
         </p>
       </header>
 
@@ -31,6 +33,8 @@ export function QueuePage() {
           </div>
         ))}
       </dl>
+
+      <RunPanel />
 
       <div className="panel table-panel">
         <table className="queue">

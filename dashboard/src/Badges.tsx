@@ -1,5 +1,5 @@
-import type { DecisionKind, Status } from "./api";
-import { decisionLabels, statusLabels } from "./format";
+import type { DecisionKind, Status, TodoStatus } from "./api";
+import { decisionLabels, statusLabels, todoLabels } from "./format";
 
 export function StatusBadge({ status }: Readonly<{ status: Status }>) {
   return (
@@ -15,4 +15,8 @@ export function DecisionBadge({
       {decisionLabels[decision]}
     </span>
   );
+}
+
+export function TodoBadge({ status }: Readonly<{ status: TodoStatus }>) {
+  return <span className={`badge todo-${status}`}>{todoLabels[status]}</span>;
 }

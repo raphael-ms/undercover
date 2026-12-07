@@ -261,7 +261,29 @@ const stepLabels: Record<Step["kind"], string> = {
   message: "Agent",
   tool_call: "Tool call",
   tool_result: "Tool result",
+  reading: "Read",
+  error: "Failed attempt",
 };
+
+export function SectionsPanel({ steps }: Readonly<{ steps: Step[] }>) {
+  const read = steps.filter((step) => step.kind === "reading");
+  return (
+    <section className="panel" aria-labelledby="sections-read">
+      <h2 id="sections-read">Sections read</h2>
+      {read.length ? (
+        <ul className="sections-read">
+          {read.map((step) => (
+            <li key={step.step_id}>{step.text}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">
+          The agent has not read the wording or the manual for this claim.
+        </p>
+      )}
+    </section>
+  );
+}
 
 export function StepsPanel({ steps }: Readonly<{ steps: Step[] }>) {
   return (
@@ -270,7 +292,7 @@ export function StepsPanel({ steps }: Readonly<{ steps: Step[] }>) {
       {steps.length ? (
         <ol className="steps">
           {steps.map((step) => (
-            <li className="step" key={step.step_id}>
+            <li className={`step step-${step.kind}`} key={step.step_id}>
               <div>
                 <div className="step-kind">{stepLabels[step.kind]}</div>
                 <StepBody step={step} />
