@@ -128,15 +128,15 @@ New and changed operations. All keep an `operation_id`, a one-line docstring and
 
 **Success criteria**
 
-- [ ] pytest, with a stub model that lists and reads manual section 9, then approves $420.00 and pays: CLM-1001 ends `decided` and paid, a `reading` step says "Claims manual, 9. Repeat claims", and the line reads "CLM-1001: approve, $420.00, decided"
-- [ ] pytest: the system prompt is `claim.md` and holds neither the wording nor the manual in full
-- [ ] pytest, with a stub model that raises: the claim goes back to `waiting` with an `error` step, and the line says it's back in the queue
-- [ ] pytest, with a stub model that stops without deciding: the same, and a second failure leaves it referred to a handler, with a line that says so
-- [ ] pytest, with a stub model that approves $1,150.00 and tries to pay: the claim waits for sign-off with no payment, as in the pilot
-- [ ] pytest, with a stub model that decides and then raises: the claim stays decided and is not put back
-- [ ] pytest: a stub model that never stops calling tools is stopped by the call limit, and the attempt fails
-- [ ] pytest: the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and `MODEL_NAME` overrides it
-- [ ] `npm run check:python` passes with coverage at 80% or more
+- [x] pytest, with a stub model that lists and reads manual section 9, then approves $420.00 and pays: CLM-1001 ends `decided` and paid, a `reading` step says "Claims manual, 9. Repeat claims", and the line reads "CLM-1001: approve, $420.00, decided"
+- [x] pytest: the system prompt is `claim.md` and holds neither the wording nor the manual in full
+- [x] pytest, with a stub model that raises: the claim goes back to `waiting` with an `error` step, and the line says it's back in the queue
+- [x] pytest, with a stub model that stops without deciding: the same, and a second failure leaves it referred to a handler, with a line that says so
+- [x] pytest, with a stub model that approves $1,150.00 and tries to pay: the claim waits for sign-off with no payment, as in the pilot
+- [x] pytest, with a stub model that decides and then raises: the claim stays decided and is not put back
+- [x] pytest: a stub model that never stops calling tools is stopped by the call limit, and the attempt fails
+- [x] pytest: the default model is `deepseek/deepseek-v4.1-flash` with low reasoning effort, and `MODEL_NAME` overrides it
+- [x] `npm run check:python` passes with coverage at 80% or more
 
 ## Phase 4: The queue agent and the command line
 
