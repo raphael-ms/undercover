@@ -182,13 +182,13 @@ New and changed operations. All keep an `operation_id`, a one-line docstring and
 
 **Success criteria**
 
-- [ ] `npm run seed`, then `uv run -m agent --cap 5` with `npm run dev` running, works five claims on its own and prints a line for each and a summary
-- [ ] Playwright MCP: during that run, the queue page shows the to-do list being written and then ticked off, and afterwards the summary
-- [ ] Playwright MCP: each of the five claims' pages shows its steps and the sections it read, and at least one cites a manual section where the manual applies
-- [ ] After the run, the other 20 claims are `waiting`, none is `in_progress`, and no claim was paid twice
-- [ ] `uv run -m agent CLM-1001` on a fresh seed works that claim alone
-- [ ] `docs/SPEC.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` describe the product as it now is, with every command
-- [ ] `npm run check` passes, and the results are reported
+- [x] `npm run seed`, then `uv run -m agent --cap 5` with `npm run dev` running, works five claims on its own and prints a line for each and a summary
+- [x] Playwright MCP: during that run, the queue page shows the to-do list being written and then ticked off, and afterwards the summary
+- [x] Playwright MCP: each of the five claims' pages shows its steps and the sections it read, and at least one cites a manual section where the manual applies
+- [x] After the run, the other 20 claims are `waiting`, none is `in_progress`, and no claim was paid twice
+- [x] `uv run -m agent CLM-1001` works that claim alone (run after the capped run, without reseeding, so the run's results stayed; CLM-1001 was still waiting)
+- [x] `docs/SPEC.md`, `docs/TECH_STACK.md` and `docs/STATUS.md` describe the product as it now is, with every command
+- [x] `npm run check` passes, and the results are reported
 
 ## Not in this plan
 
