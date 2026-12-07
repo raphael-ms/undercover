@@ -118,7 +118,8 @@ def test_system_prompt():
 
 
 def test_cli_runs_waiting_claims_in_order(monkeypatch, capsys):
-    client.post("/api/claims/CLM-1001/start")
+    run_id = client.post("/api/runs", json={"cap": 1}).json()["run_id"]
+    client.post("/api/claims/CLM-1001/start", json={"run_id": run_id})
     ran = []
     monkeypatch.setattr(cli, "run", lambda claim_id, thread_id: ran.append(claim_id))
     cli.main([])

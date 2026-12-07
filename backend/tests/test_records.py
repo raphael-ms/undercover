@@ -30,6 +30,7 @@ def test_list_claims():
         "status": "waiting",
         "decision": None,
         "payout": None,
+        "attempts": 0,
     }
 
 

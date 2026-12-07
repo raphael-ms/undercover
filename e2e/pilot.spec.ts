@@ -15,7 +15,11 @@ test("a handler signs off a payout over the limit", async ({
   request,
 }) => {
   const claim = "/api/claims/CLM-1002";
-  expect((await request.post(`${claim}/start`)).ok()).toBe(true);
+  const run = await request.post("/api/runs", { data: { cap: 1 } });
+  const { run_id } = (await run.json()) as { run_id: string };
+  expect(
+    (await request.post(`${claim}/start`, { data: { run_id } })).ok(),
+  ).toBe(true);
   await request.post(`${claim}/steps`, {
     data: { kind: "message", text: "Reading the claim." },
   });

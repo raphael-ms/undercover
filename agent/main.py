@@ -170,7 +170,10 @@ def refer_if_undecided(claim_id: str) -> None:
 def run(claim_id: str, thread_id: str, llm: BaseChatModel | None = None) -> str:
     """Run the agent on one claim, recording each step, and return its final reply."""
     with backend() as client:
-        client.post(f"/api/claims/{claim_id}/start").raise_for_status()
+        run_id = client.post("/api/runs", json={"cap": 1}).json()["run_id"]
+        client.post(
+            f"/api/claims/{claim_id}/start", json={"run_id": run_id}
+        ).raise_for_status()
     try:
         return work(claim_id, thread_id, llm or model())
     finally:

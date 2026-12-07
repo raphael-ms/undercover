@@ -2,11 +2,12 @@
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 Status = Literal["waiting", "in_progress", "waiting_for_signoff", "decided"]
 DecisionKind = Literal["approve", "decline", "refer"]
-StepKind = Literal["message", "tool_call", "tool_result"]
+StepKind = Literal["message", "tool_call", "tool_result", "reading", "error"]
+TodoStatus = Literal["todo", "in_progress", "done", "left_for_handler"]
 
 
 class Health(BaseModel):
@@ -33,6 +34,7 @@ class ClaimSummary(BaseModel):
     status: Status
     decision: DecisionKind | None
     payout: float | None
+    attempts: int
 
 
 class Decision(BaseModel):
@@ -68,6 +70,7 @@ class Claim(BaseModel):
     amount_claimed: float
     documents: list[ClaimDocument]
     status: Status
+    attempts: int
     decision: Decision | None
     sign_off: SignOff | None
     payment: Payment | None
@@ -167,3 +170,56 @@ class NewPayment(BaseModel):
 
 class NewSignOff(BaseModel):
     handler_id: str
+
+
+class NewStart(BaseModel):
+    run_id: str
+
+
+class NewFailure(BaseModel):
+    error: str
+
+
+class NewRun(BaseModel):
+    cap: int = Field(ge=1)
+
+
+class Todo(BaseModel):
+    content: str
+    status: TodoStatus
+
+
+class NewTodos(BaseModel):
+    todos: list[Todo]
+
+
+class NewSummary(BaseModel):
+    summary: str
+
+
+class Run(BaseModel):
+    run_id: str
+    cap: int
+    started_at: str
+    finished_at: str | None
+    claims_started: int
+    todos: list[Todo]
+    still_to_work: list[str]
+    summary: str | None
+
+
+class Instructions(BaseModel):
+    queue: str
+    claim: str
+
+
+class Section(BaseModel):
+    number: int
+    title: str
+
+
+class SectionText(BaseModel):
+    document: str
+    number: int
+    title: str
+    text: str

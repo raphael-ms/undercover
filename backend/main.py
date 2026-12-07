@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 
@@ -20,18 +21,28 @@ from backend.models import (
     Handler,
     Health,
     NewDecision,
+    NewFailure,
     NewPayment,
+    NewRun,
     NewSignOff,
+    NewStart,
     NewStep,
+    NewSummary,
+    NewTodos,
     Payment,
     Plan,
     Policy,
+    Run,
     SignOff,
     Step,
     Text,
+    Todo,
 )
 
 INSTRUCTIONS = Path(__file__).resolve().parent / "instructions.md"
+MAX_ATTEMPTS = 2
+FAILED_TWICE = "The agent failed on this claim twice, so a handler needs to decide it."
+LEFT_OVER = "The run working this claim stopped before it finished."
 
 
 @asynccontextmanager
@@ -91,6 +102,7 @@ def to_claim(connection: sqlite3.Connection, row: sqlite3.Row) -> Claim:
         payment = Payment(amount=row["paid_amount"], paid_at=row["paid_at"])
     return Claim(
         **json.loads(row["data"]) | {"status": row["status"]},
+        attempts=row["attempts"],
         decision=decision,
         sign_off=sign_off,
         payment=payment,
@@ -113,6 +125,7 @@ def list_claims() -> list[ClaimSummary]:
             **json.loads(row["data"])
             | {"status": row["status"], "decision": row["decision"]},
             payout=row["payout"],
+            attempts=row["attempts"],
         )
         for row in rows
     ]
@@ -201,20 +214,177 @@ def approval_limit(connection: sqlite3.Connection) -> float:
     return json.loads(document(connection, "company.json"))["payout_approval_limit"]
 
 
+def run_row(connection: sqlite3.Connection, run_id: str) -> sqlite3.Row:
+    """Return a run's row, or 404."""
+    row = connection.execute(
+        "SELECT * FROM runs WHERE run_id = ?", (run_id,)
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, f"Run {run_id} not found")
+    return row
+
+
+def claims_started(connection: sqlite3.Connection, run_id: str) -> int:
+    """Count the different claims a run has started."""
+    return connection.execute(
+        "SELECT COUNT(*) FROM claims WHERE run_id = ?", (run_id,)
+    ).fetchone()[0]
+
+
+def still_to_work(connection: sqlite3.Connection, row: sqlite3.Row) -> list[str]:
+    """List the waiting claims a run should still work, in queue order."""
+    room = claims_started(connection, row["run_id"]) < row["cap"]
+    return [
+        claim["claim_id"]
+        for claim in connection.execute(
+            "SELECT claim_id FROM claims WHERE status = 'waiting' "
+            "AND (run_id = ? OR ?) ORDER BY position",
+            (row["run_id"], room),
+        )
+    ]
+
+
+def to_run(connection: sqlite3.Connection, row: sqlite3.Row) -> Run:
+    """Build a run from its row."""
+    return Run(
+        run_id=row["run_id"],
+        cap=row["cap"],
+        started_at=row["started_at"],
+        finished_at=row["finished_at"],
+        claims_started=claims_started(connection, row["run_id"]),
+        todos=[Todo(**todo) for todo in json.loads(row["todos"])],
+        still_to_work=still_to_work(connection, row),
+        summary=row["summary"],
+    )
+
+
+def fail(connection: sqlite3.Connection, claim_id: str, error: str) -> None:
+    """Record a failed attempt: back to waiting, or to a handler the second time."""
+    connection.execute(
+        "INSERT INTO steps (claim_id, kind, text, created_at) "
+        "VALUES (?, 'error', ?, ?)",
+        (claim_id, error, now()),
+    )
+    attempts = claim_row(connection, claim_id)["attempts"] + 1
+    if attempts < MAX_ATTEMPTS:
+        connection.execute(
+            "UPDATE claims SET status = 'waiting', attempts = ? WHERE claim_id = ?",
+            (attempts, claim_id),
+        )
+        return
+    connection.execute(
+        "UPDATE claims SET status = 'decided', attempts = ?, decision = 'refer', "
+        "payout = 0, reason = ?, policy_section = 'None', decided_at = ? "
+        "WHERE claim_id = ?",
+        (attempts, f"{FAILED_TWICE} The last error was: {error}", now(), claim_id),
+    )
+
+
+@app.post("/api/runs", operation_id="start_run")
+def start_run(new_run: NewRun) -> Run:
+    """Start a run capped at a number of claims, tidying up any unfinished run."""
+    run_id = str(uuid4())
+    with db.connect() as connection:
+        for row in connection.execute(
+            "SELECT claim_id FROM claims WHERE status = 'in_progress'"
+        ).fetchall():
+            fail(connection, row["claim_id"], LEFT_OVER)
+        connection.execute(
+            "INSERT INTO runs (run_id, cap, started_at) VALUES (?, ?, ?)",
+            (run_id, new_run.cap, now()),
+        )
+        return to_run(connection, run_row(connection, run_id))
+
+
+@app.get("/api/runs/latest", operation_id="get_latest_run")
+def get_latest_run() -> Run:
+    """Get the latest run."""
+    with db.connect() as connection:
+        row = connection.execute(
+            "SELECT * FROM runs ORDER BY started_at DESC, rowid DESC LIMIT 1"
+        ).fetchone()
+        if row is None:
+            raise HTTPException(404, "No runs yet")
+        return to_run(connection, row)
+
+
+@app.get("/api/runs/{run_id}", operation_id="get_run")
+def get_run(run_id: str) -> Run:
+    """Get a run with its to-do list and the claims it should still work."""
+    with db.connect() as connection:
+        return to_run(connection, run_row(connection, run_id))
+
+
+@app.put("/api/runs/{run_id}/todos", operation_id="update_todos")
+def update_todos(run_id: str, new_todos: NewTodos) -> Run:
+    """Replace a run's to-do list."""
+    with db.connect() as connection:
+        run_row(connection, run_id)
+        connection.execute(
+            "UPDATE runs SET todos = ? WHERE run_id = ?",
+            (json.dumps([todo.model_dump() for todo in new_todos.todos]), run_id),
+        )
+        return to_run(connection, run_row(connection, run_id))
+
+
+@app.post("/api/runs/{run_id}/finish", operation_id="finish_run")
+def finish_run(run_id: str, new_summary: NewSummary) -> Run:
+    """Finish a run with a summary, once it has worked every claim it should."""
+    with db.connect() as connection:
+        row = run_row(connection, run_id)
+        if row["finished_at"]:
+            raise HTTPException(409, f"Run {run_id} is already finished")
+        missed = still_to_work(connection, row)
+        if missed:
+            raise HTTPException(
+                409,
+                f"Run {run_id} can't finish yet: still to work {', '.join(missed)}",
+            )
+        connection.execute(
+            "UPDATE runs SET finished_at = ?, summary = ? WHERE run_id = ?",
+            (now(), new_summary.summary, run_id),
+        )
+        return to_run(connection, run_row(connection, run_id))
+
+
 @app.post("/api/claims/{claim_id}/start", operation_id="start_claim")
-def start_claim(claim_id: str) -> Claim:
-    """Move a waiting claim to in progress."""
+def start_claim(claim_id: str, start: NewStart) -> Claim:
+    """Move a waiting claim to in progress, within its run's cap."""
     with db.connect() as connection:
         row = claim_row(connection, claim_id)
-        updated = connection.execute(
-            "UPDATE claims SET status = 'in_progress' "
-            "WHERE claim_id = ? AND status = 'waiting'",
-            (claim_id,),
-        )
-        if not updated.rowcount:
+        run = run_row(connection, start.run_id)
+        if row["status"] != "waiting":
             raise HTTPException(
                 409, f"Claim {claim_id} is {row['status']}, not waiting"
             )
+        if run["finished_at"]:
+            raise HTTPException(409, f"Run {start.run_id} is already finished")
+        if (
+            row["run_id"] != start.run_id
+            and claims_started(connection, start.run_id) >= run["cap"]
+        ):
+            raise HTTPException(
+                409,
+                f"Run {start.run_id} has reached its cap of {run['cap']} claims, "
+                f"so {claim_id} stays waiting",
+            )
+        connection.execute(
+            "UPDATE claims SET status = 'in_progress', run_id = ? WHERE claim_id = ?",
+            (start.run_id, claim_id),
+        )
+        return to_claim(connection, claim_row(connection, claim_id))
+
+
+@app.post("/api/claims/{claim_id}/fail", operation_id="fail_claim")
+def fail_claim(claim_id: str, failure: NewFailure) -> Claim:
+    """Record a failed attempt on a claim in progress."""
+    with db.connect() as connection:
+        row = claim_row(connection, claim_id)
+        if row["status"] != "in_progress":
+            raise HTTPException(
+                409, f"Claim {claim_id} is {row['status']}, not in_progress"
+            )
+        fail(connection, claim_id, failure.error)
         return to_claim(connection, claim_row(connection, claim_id))
 
 

@@ -30,3 +30,7 @@ On December 3, 2026, `uv run -m agent` on `openai/gpt-6-luna` worked all 25 clai
 ## Not built yet
 
 The claims manual, sign-in, real payments, messages to customers and scoring the agent against `data/evals/`, as `docs/SPEC.md` and `docs/PLAN.md` say.
+
+## The harness, in progress
+
+`docs/PLAN_HARNESS.md` builds `docs/HARNESS.md`. Done so far: the backend's runs (`POST /api/runs` with a cap, the to-do list, `still_to_work` and `finish_run`), `start_claim` taking a `run_id` within the run's cap, and `fail_claim`, which sends a failed claim back to the queue once and to a handler the second time.

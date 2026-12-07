@@ -11,6 +11,7 @@ DROP TABLE IF EXISTS policies;
 DROP TABLE IF EXISTS customers;
 DROP TABLE IF EXISTS claims;
 DROP TABLE IF EXISTS steps;
+DROP TABLE IF EXISTS runs;
 
 CREATE TABLE documents (
     name TEXT PRIMARY KEY,
@@ -40,7 +41,9 @@ CREATE TABLE claims (
     signed_off_by TEXT,
     signed_off_at TEXT,
     paid_amount REAL,
-    paid_at TEXT
+    paid_at TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    run_id TEXT
 );
 
 CREATE TABLE steps (
@@ -49,6 +52,15 @@ CREATE TABLE steps (
     kind TEXT NOT NULL,
     text TEXT NOT NULL,
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE runs (
+    run_id TEXT PRIMARY KEY,
+    cap INTEGER NOT NULL,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    todos TEXT NOT NULL DEFAULT '[]',
+    summary TEXT
 );
 """
 

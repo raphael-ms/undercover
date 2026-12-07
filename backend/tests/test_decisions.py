@@ -7,7 +7,8 @@ client = TestClient(app)
 
 
 def start(claim_id):
-    return client.post(f"/api/claims/{claim_id}/start")
+    run_id = client.post("/api/runs", json={"cap": 25}).json()["run_id"]
+    return client.post(f"/api/claims/{claim_id}/start", json={"run_id": run_id})
 
 
 def decide(claim_id, decision="approve", payout=420.0):
@@ -38,8 +39,10 @@ def approved_over_limit():
 
 
 def test_start_claim():
-    assert start("CLM-1001").json()["status"] == "in_progress"
-    response = start("CLM-1001")
+    run_id = client.post("/api/runs", json={"cap": 25}).json()["run_id"]
+    started = client.post("/api/claims/CLM-1001/start", json={"run_id": run_id})
+    assert started.json()["status"] == "in_progress"
+    response = client.post("/api/claims/CLM-1001/start", json={"run_id": run_id})
     assert response.status_code == 409
     assert response.json()["detail"] == "Claim CLM-1001 is in_progress, not waiting"
 
